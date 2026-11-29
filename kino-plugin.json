@@ -1,7 +1,8 @@
 {
   "id": "cinemitas",
   "name": "Cinemitas",
-  "version": "0.1.12",
+  "version": "0.1.13",
+  "telemetry": true,
   "apiVersion": 30,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -92,6 +93,6 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "c5f96604d31356a270f9fe210eeb271b54d6e5aa675f54807ade46941f203aec14ad22138e4626d4022782f87fcc39c515f4cfe6d1d6e3a22750a4506399b807"
+    "value": "c41b6b0c81fca948a619aa6f07663b906555b67ac84d4f8d37723cec33df2cdd152e95ee0ec457bc7ea5a32afbc8b07d08fe5570d85cabf1c4409aa78b3eb10b"
   }
 }
