@@ -1,9 +1,9 @@
 {
   "id": "cinemitas",
   "name": "Cinemitas",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "telemetry": true,
-  "apiVersion": 30,
+  "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
   "description": "Películas y series de cinemitas.org. Resuelve los hosters con el plugin Kino Resolver.",
@@ -93,6 +93,9 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "c41b6b0c81fca948a619aa6f07663b906555b67ac84d4f8d37723cec33df2cdd152e95ee0ec457bc7ea5a32afbc8b07d08fe5570d85cabf1c4409aa78b3eb10b"
-  }
+    "value": "ddd91eefb421852b7fdd1618b0fe4049e68a7c3d8613ebdd747253ba3c7c6433d5fc99d309b989995a5358438c0e2baf7f91ae5b1056bda77400e23a86f80c0a"
+  },
+  "bundles": [
+    "xuper-plugin/kino-plugin-kino-resolver"
+  ]
 }
