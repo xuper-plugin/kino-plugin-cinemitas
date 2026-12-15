@@ -66,6 +66,19 @@ test("resolve stops at the first server that answers; the rest are lazy copies, 
   assert.deepEqual(s.alternatives.map((a) => a.ref), ["x|Lat|https://a.example/e/1", "x|Esp|https://c.example/e/3"]);
 });
 
+test("the hoster's subtitles reach the stream and its alternatives; none, no field", async () => {
+  const subs = [{ lang: "es", url: "https://s/es.vtt", format: "vtt" }, { lang: "en" }, { url: "https://s/x.vtt" }];
+  const ans = (extra) => ({ "https://a.example/e/1": { streams: [{ url: "https://cdn/a.m3u8", server: "a" }, { url: "https://cdn/a2.m3u8", server: "a" }], ...extra } });
+  globalThis.kino = doorKino(ans({ subtitles: subs }), []);
+  const s = await channel(three).resolve("m|https://x.example/a");
+  assert.deepEqual(s.subtitles, [subs[0]]);
+  assert.deepEqual(s.alternatives[0].subtitles, [subs[0]]);
+  globalThis.kino = doorKino(ans({ subtitles: [{ lang: "en" }] }), []);
+  assert.equal("subtitles" in await channel(three).resolve("m|https://x.example/a"), false);
+  globalThis.kino = doorKino(ans({}), []);
+  assert.equal("subtitles" in await channel(three).resolve("m|https://x.example/a"), false);
+});
+
 test("a lazy copy's ref resolves that one server, without asking the site again", async () => {
   const asked = [];
   globalThis.kino = doorKino({ "https://c.example/e/3": { streams: [{ url: "https://cdn/c.mp4", server: "chost" }] } }, asked);

@@ -179,8 +179,9 @@ function channel(site) {
       const embeds = one ? [{ url: one[2], lang: one[1] }] : await site.findvideos(m[2]);
       if (!embeds || !embeds.length) throw kino.error("not_found", "no embeds", { userMessage: say("Sin enlaces disponibles", "No links available") });
       const labelOf = (lang, server) => ((LANG[lang] || lang || "") + (server ? " · " + server : "")).trim().slice(0, 48);
-      const toStreams = (got, lang) => {
+      const toStreams = (got, lang, tracks) => {
         const out = [];
+        const subtitles = (Array.isArray(tracks) ? tracks : []).filter((t) => t && t.lang && t.url);
         const seen = /* @__PURE__ */ new Set();
         for (const s of got) {
           if (!s.url || seen.has(s.url)) continue;
@@ -193,6 +194,7 @@ function channel(site) {
           for (const h of s.headers || []) hdrs[h.name] = h.value;
           if (s.referer && !hdrs.Referer) hdrs.Referer = s.referer;
           if (Object.keys(hdrs).length) stream.headers = hdrs;
+          if (subtitles.length) stream.subtitles = subtitles;
           out.push(stream);
         }
         return out;
@@ -212,7 +214,7 @@ function channel(site) {
       for (const e of ordered) {
         try {
           const res = await kino.plugins.call("resolver", "resolve", { url: e.url, referer: site.HOST });
-          const got = toStreams(res && res.streams || [], e.lang);
+          const got = toStreams(res && res.streams || [], e.lang, res && res.subtitles);
           noteServer(hostOf(e.url), got.length > 0);
           if (got.length) return deliver(got, e);
           if (res && res.error === "needs_browser") needBrowser.push(e);
