@@ -123,8 +123,8 @@ function channel(site) {
   const ownListing = (url) => typeof url === "string" && !!site.HOST && url.startsWith(site.HOST) && url.length > site.HOST.length && !/[?#]|\.\./.test(url);
   function mapItem(it) {
     const item = { id: slug(it.url), ref: (it.type === "tvshow" ? "s|" : "m|") + it.url, title: it.title, kind: it.type === "tvshow" ? "series" : "movie" };
-    const y = Number(it.year);
-    if (y) item.year = y;
+    const y = /^\d{4}$/.test(String(it.year).trim()) ? Number(it.year) : 0;
+    if (y >= 1900 && y <= (/* @__PURE__ */ new Date()).getFullYear() + 1) item.year = String(y);
     if (it.thumb) item.poster = it.thumb;
     return item;
   }

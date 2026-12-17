@@ -174,3 +174,9 @@ test("screen rows carry an l| ref only for the site's own listing; browse refuse
   }
   assert.equal(asked.length, 1);
 });
+
+test("search items carry the year as a plausible string", async () => {
+  const mk = (year) => ({ url: "https://x.example/movies/a/", title: "A", type: "movie", year });
+  const got = await channel({ ...site, search: async () => [mk("2026"), mk(2001), mk(""), mk("1066"), mk("12ab")] }).search({ q: "a" });
+  assert.deepEqual(got.map((i) => i.year), ["2026", "2001", undefined, undefined, undefined]);
+});

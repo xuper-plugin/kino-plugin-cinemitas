@@ -74,7 +74,8 @@ export function channel(site) {
 
   function mapItem(it) {
     const item = { id: slug(it.url), ref: (it.type === "tvshow" ? "s|" : "m|") + it.url, title: it.title, kind: it.type === "tvshow" ? "series" : "movie" };
-    const y = Number(it.year); if (y) item.year = y;
+    // year is a STRING (Kino drops a number); only a plausible one (1900..next year), from the card's own year.
+    const y = /^\d{4}$/.test(String(it.year).trim()) ? Number(it.year) : 0; if (y >= 1900 && y <= new Date().getFullYear() + 1) item.year = String(y);
     if (it.thumb) item.poster = it.thumb;
     return item;
   }
