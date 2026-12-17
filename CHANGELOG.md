@@ -1,4 +1,8 @@
 # Changelog
+## 0.1.17
+
+- Titles opened learn their IMDb id (the link in the description) and carry it on later list items
+
 
 ## 0.1.12
 

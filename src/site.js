@@ -17,6 +17,26 @@ const BASE_HDRS = {
 };
 const cdl = (url, post, extra) => dl(url, post, { ...BASE_HDRS, Referer: HOST, ...(extra || {}) });
 
+// The title's IMDb id, learned when its page is opened (the series page for episodes, the movie page for the player) and put on
+// every item of that ref from then on: the lists carry none. The description links imdb.com/title/tt…; a page with several links
+// counts only when they all agree, one with none gives no id. Kept 30 days by ref (movie "m|url", show "s|url").
+const IDS_MS = 30 * 86400 * 1000 - 1;
+const refOf = (url) => (/\/tvshows\//.test(url) ? "s|" : /\/movies\//.test(url) ? "m|" : "") + url;
+export function imdbOf(html) {
+  const found = new Set(multi(html, "imdb\\.com/title/(tt\\d{5,10})"));
+  return found.size === 1 ? [...found][0] : "";
+}
+function learnIds(url, html) {
+  const imdb = imdbOf(html);
+  if (imdb && /\/(tvshows|movies)\//.test(url)) try { kino.storage.set("ids:" + refOf(url), JSON.stringify({ imdb }), { ttlMs: IDS_MS }); } catch { /* no copy */ }
+}
+export function knownIds(ref) {
+  try {
+    const v = JSON.parse(kino.storage.get("ids:" + ref) || "null");
+    return v && /^tt\d{5,10}$/.test(v.imdb || "") ? { imdb: v.imdb } : null;
+  } catch { return null; }
+}
+
 // DooPlay <article class="item"> cards. Title from the img alt (or <h3 class="title">); type from the
 // <span class="item_type">Película|Serie</span> badge (or the /tvshows/ path).
 function parseCards(bloque) {
@@ -133,6 +153,7 @@ export async function catalog(kind) {
 // Series: same DooPlay markup as VerPelis (se-t seasons, mark-/numerando episodes).
 export async function seasons(url) {
   const data = await cdl(url);
+  learnIds(url, data);
   return multi(data, "<span class='se-t.*?'>(.*?)</span>").map((t) => ({ season: String(t).trim() }));
 }
 
@@ -151,7 +172,9 @@ export async function episodesOf(url, season) {
 // but can 403 the POST; so we try the POST first (with the movie page as Referer, like the player),
 // then fall back to the wp-json GET. Trailers (a YouTube id, not a URL) are skipped.
 export async function findvideos(url) {
-  const data = (await cdl(url)).replace(/[\n\r\t]/g, "");
+  const page = await cdl(url);
+  learnIds(url, page);
+  const data = page.replace(/[\n\r\t]/g, "");
   const out = [];
   const origin = HOST.replace(/\/$/, "");
   const options = [];

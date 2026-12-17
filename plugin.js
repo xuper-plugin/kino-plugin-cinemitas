@@ -126,6 +126,8 @@ function channel(site) {
     const y = /^\d{4}$/.test(String(it.year).trim()) ? Number(it.year) : 0;
     if (y >= 1900 && y <= (/* @__PURE__ */ new Date()).getFullYear() + 1) item.year = String(y);
     if (it.thumb) item.poster = it.thumb;
+    const ids = site.knownIds && site.knownIds(item.ref);
+    if (ids) item.ids = ids;
     return item;
   }
   const doSearch = async (q) => (await site.search(String(q || "")) || []).map(mapItem);
@@ -343,6 +345,8 @@ __export(site_exports, {
   catalog: () => catalog,
   episodesOf: () => episodesOf,
   findvideos: () => findvideos,
+  imdbOf: () => imdbOf,
+  knownIds: () => knownIds,
   listPage: () => listPage,
   search: () => search,
   seasons: () => seasons
@@ -403,6 +407,27 @@ var BASE_HDRS = {
   "Accept-Language": "es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3"
 };
 var cdl = (url, post, extra) => dl(url, post, { ...BASE_HDRS, Referer: HOST, ...extra || {} });
+var IDS_MS = 30 * 86400 * 1e3 - 1;
+var refOf = (url) => (/\/tvshows\//.test(url) ? "s|" : /\/movies\//.test(url) ? "m|" : "") + url;
+function imdbOf(html) {
+  const found = new Set(multi(html, "imdb\\.com/title/(tt\\d{5,10})"));
+  return found.size === 1 ? [...found][0] : "";
+}
+function learnIds(url, html) {
+  const imdb = imdbOf(html);
+  if (imdb && /\/(tvshows|movies)\//.test(url)) try {
+    kino.storage.set("ids:" + refOf(url), JSON.stringify({ imdb }), { ttlMs: IDS_MS });
+  } catch {
+  }
+}
+function knownIds(ref) {
+  try {
+    const v = JSON.parse(kino.storage.get("ids:" + ref) || "null");
+    return v && /^tt\d{5,10}$/.test(v.imdb || "") ? { imdb: v.imdb } : null;
+  } catch {
+    return null;
+  }
+}
 function parseCards(bloque) {
   const out = [];
   for (const m of multi(bloque, "<article(.*?)</article>")) {
@@ -515,6 +540,7 @@ async function catalog(kind) {
 }
 async function seasons(url) {
   const data = await cdl(url);
+  learnIds(url, data);
   return multi(data, "<span class='se-t.*?'>(.*?)</span>").map((t) => ({ season: String(t).trim() }));
 }
 async function episodesOf(url, season) {
@@ -527,7 +553,9 @@ async function episodesOf(url, season) {
   return out;
 }
 async function findvideos(url) {
-  const data = (await cdl(url)).replace(/[\n\r\t]/g, "");
+  const page = await cdl(url);
+  learnIds(url, page);
+  const data = page.replace(/[\n\r\t]/g, "");
   const out = [];
   const origin = HOST.replace(/\/$/, "");
   const options = [];
@@ -564,8 +592,8 @@ async function findvideos(url) {
   });
   if (!out.length && typeof kino !== "undefined" && kino.browser && typeof kino.browser.page === "function") {
     try {
-      const page = await kino.browser.page(url, { waitFor: "source-player-\\d+[^>]*>\\s*<iframe", timeoutMs: 18e3 });
-      const html = String(page && page.html || "");
+      const page2 = await kino.browser.page(url, { waitFor: "source-player-\\d+[^>]*>\\s*<iframe", timeoutMs: 18e3 });
+      const html = String(page2 && page2.html || "");
       const seen = /* @__PURE__ */ new Set();
       const add = (raw) => {
         const u = String(raw).replace(/&amp;/g, "&").trim();

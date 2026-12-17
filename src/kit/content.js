@@ -77,6 +77,8 @@ export function channel(site) {
     // year is a STRING (Kino drops a number); only a plausible one (1900..next year), from the card's own year.
     const y = /^\d{4}$/.test(String(it.year).trim()) ? Number(it.year) : 0; if (y >= 1900 && y <= new Date().getFullYear() + 1) item.year = String(y);
     if (it.thumb) item.poster = it.thumb;
+    const ids = site.knownIds && site.knownIds(item.ref); // learned when the title was opened (site.js)
+    if (ids) item.ids = ids;
     return item;
   }
   const doSearch = async (q) => ((await site.search(String(q || ""))) || []).map(mapItem);
