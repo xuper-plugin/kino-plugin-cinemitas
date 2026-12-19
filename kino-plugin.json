@@ -1,7 +1,7 @@
 {
   "id": "cinemitas",
   "name": "Cinemitas",
-  "version": "0.1.17",
+  "version": "0.2.0",
   "telemetry": true,
   "apiVersion": 31,
   "entry": "plugin.js",
@@ -93,7 +93,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "08ca531c7bc64b53aa600b30366e0987031e5c07c64736ee6cd0fcddbbff47641ff83c81022cc77f3ef7b240c5c8c8b8a22fc82272f7232d7828c5d81bd9620d"
+    "value": "df5a607e7ddf332a853236fa846b8db2c37ac07aef3f178d2a9d9fec91dd8e6659815db6fd3c7a24745418e8b4bae46c5631aedcf756789a20207971d33cf407"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"
