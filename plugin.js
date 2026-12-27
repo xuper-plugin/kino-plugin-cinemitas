@@ -1180,6 +1180,7 @@ function tgWelcomeView(ctx) {
   return { type: "SingleChildScrollView", key: "tgWelcome", flex: 1, children: [{
     type: "Column",
     key: "tgWelcomeColumn",
+    fill: true,
     padding: { compact: 16, expanded: 24 },
     gap: 16,
     crossAxisAlignment: "center",
@@ -1209,6 +1210,7 @@ function tgHandle(event, k) {
 function tgDecorate(tree, ctx) {
   const t = tgOf(ctx);
   if (!t || !t.fab && !t.welcome || !tree || typeof tree !== "object") return tree;
+  if (!t.welcome && ctx && ctx.device === "tv") return tree;
   if (t.welcome) {
     return {
       type: "Scaffold",
