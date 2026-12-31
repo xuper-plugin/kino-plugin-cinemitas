@@ -6,6 +6,7 @@
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
+  "screenshots": ["previews/1.jpg", "previews/2.jpg", "previews/3.jpg"],
   "description": "Películas y series de cinemitas.org. Resuelve los hosters con el plugin Kino Resolver.",
   "author": "xuper-plugin",
   "homepage": "https://github.com/xuper-plugin/kino-plugin-cinemitas",
